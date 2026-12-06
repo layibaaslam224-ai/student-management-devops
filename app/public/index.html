@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f4f6f8;
+    }
+
+    h1 {
+      color: #183153;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+    }
+
+    input {
+      width: 95%;
+    }
+
+    button {
+      background: #183153;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    li {
+      padding: 8px;
+      background: white;
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Student Management System</h1>
+
+  <h2>Add Student</h2>
+
+  <form id="studentForm">
+    <input id="name" type="text" placeholder="Student Name" required>
+    <input id="email" type="email" placeholder="Student Email" required>
+    <button id="addButton" type="submit">Add Student</button>
+  </form>
+
+  <h2>Student List</h2>
+  <ul id="studentList"></ul>
+
+  <script>
+    async function loadStudents() {
+      const response = await fetch("/api/students");
+      const students = await response.json();
+      const list = document.getElementById("studentList");
+
+      list.innerHTML = "";
+
+      students.forEach((student) => {
+        const item = document.createElement("li");
+        item.textContent = `${student.name} - ${student.email}`;
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById("studentForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+
+      const response = await fetch("/api/students", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email })
+      });
+
+      if (response.ok) {
+        document.getElementById("studentForm").reset();
+        loadStudents();
+      } else {
+        alert("Could not add student. Please check the email.");
+      }
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>

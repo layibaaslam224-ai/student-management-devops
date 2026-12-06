@@ -1,0 +1,55 @@
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: student-db
+    environment:
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: student123
+      POSTGRES_DB: studentdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d studentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: ./app
+    container_name: student-app
+    ports:
+      - "3000:3000"
+    environment:
+      DB_USER: student
+      DB_PASSWORD: student123
+      DB_NAME: studentdb
+      DB_HOST: db
+      DB_PORT: 5432
+    depends_on:
+      db:
+        condition: service_healthy
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    container_name: student-selenium
+    shm_size: 2gb
+    ports:
+      - "4444:4444"
+
+  tests:
+    build: ./tests
+    container_name: student-tests
+    depends_on:
+      - app
+      - selenium
+    environment:
+      APP_URL: http://student-app:3000
+      SELENIUM_URL: http://selenium:4444/wd/hub
+    volumes:
+      - ./reports:/reports
+
+volumes:
+  postgres_data:
